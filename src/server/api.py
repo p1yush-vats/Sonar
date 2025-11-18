@@ -290,3 +290,35 @@ async def recognize(audio: UploadFile = File(...)):
         "align": align,
         "confidence": conf,
     }
+@app.get("/dataset")
+async def dataset():
+    if not SERVER_READY:
+        return {"success": False}
+
+    # Collect song list
+    songs = []
+    for sid, m in meta_by_id.items():
+        songs.append({
+            "id": sid,
+            "title": m["title"],
+            "artist": m["artist"]
+        })
+
+    # Total songs
+    total_songs = len(songs)
+
+    # Total unique artists
+    total_artists = len({m["artist"] for m in meta_by_id.values()})
+
+    # Total fingerprint hashes in index
+    # inv: dict[hash -> list of (song_id, time)]
+    total_hashes = sum(len(v) for v in inv.values())
+
+    return {
+        "success": True,
+        "songs": songs,
+        "total_songs": total_songs,
+        "total_artists": total_artists,
+        "total_hashes": total_hashes
+    }
+
